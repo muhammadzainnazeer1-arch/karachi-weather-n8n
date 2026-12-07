@@ -1,0 +1,163 @@
+{
+  "name": "Daily Karachi Weather on WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "7b4c8380-547c-4093-a34b-58d89f6ae59e",
+      "name": "Every Day at 7 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "24.8607"
+            },
+            {
+              "name": "longitude",
+              "value": "67.0011"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+            },
+            {
+              "name": "daily",
+              "value": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"
+            },
+            {
+              "name": "timezone",
+              "value": "Asia/Karachi"
+            },
+            {
+              "name": "forecast_days",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3e87e43a-83b4-471e-b679-699cddb08ad5",
+      "name": "Get Karachi Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg",
+              "name": "message",
+              "type": "string",
+              "value": "=Good morning! Karachi weather for {{ $now.setZone('Asia/Karachi').toFormat('cccc, d LLL') }}\n\nConditions: {{ ({0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'})[$json.daily.weather_code[0]] || 'Mixed conditions' }}\nNow: {{ $json.current.temperature_2m }}°C\nHigh / Low: {{ $json.daily.temperature_2m_max[0] }}°C / {{ $json.daily.temperature_2m_min[0] }}°C\nChance of rain: {{ $json.daily.precipitation_probability_max[0] }}%\nHumidity: {{ $json.current.relative_humidity_2m }}%\nWind: {{ $json.current.wind_speed_10m }} km/h"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db2918d3-79f2-4e26-a366-6e3821721a4c",
+      "name": "Compose Weather Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "zainniazi000@gmail.com",
+        "subject": "Karachi Today Weather",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ce192d35-e346-412b-abb2-4504bc152991",
+      "name": "Send a message",
+      "webhookId": "e3aecfe6-2de6-48ab-820b-17dfcd8ee494",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HsAPzcVdz9nFbGyA",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Day at 7 AM": {
+      "main": [
+        [
+          {
+            "node": "Get Karachi Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Karachi Weather": {
+      "main": [
+        [
+          {
+            "node": "Compose Weather Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Weather Message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Karachi"
+  },
+  "versionId": "a149709e-8e29-4f0e-b1d5-7736243aa99c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38a8819a8d87e93fc2e6cd037a3245a9bf35e7d8a9fbb5dd2160f98749c20c4a"
+  },
+  "nodeGroups": [],
+  "id": "DpI7kYQHqD4A58er",
+  "tags": []
+}
